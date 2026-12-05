@@ -1,0 +1,6 @@
+node_modules/
+out/
+dist_installer/
+*.log
+.DS_Store
+outputs/

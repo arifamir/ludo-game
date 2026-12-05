@@ -1,0 +1,9 @@
+# Always check out with LF line endings (Prettier and the shell scripts
+# expect them), including on Windows.
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.gif binary
+*.ico binary
+*.icns binary

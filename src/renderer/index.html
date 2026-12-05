@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ludo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <canvas id="board"></canvas>
+
+    <!-- In-game HUD: sidebar on desktop, bottom sheet on portrait -->
+    <div id="hud" hidden>
+      <aside id="sidebar">
+        <div id="sidebar-head">
+          <h1>Ludo</h1>
+          <div id="side-btns">
+            <button id="sound-btn" type="button" title="Sound settings" aria-label="Sound settings">
+              <svg
+                id="icon-sound"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+                <path d="M19 5a10 10 0 0 1 0 14"></path>
+              </svg>
+              <svg
+                id="icon-mute"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                hidden
+              >
+                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                <line x1="22" y1="9" x2="16" y2="15"></line>
+                <line x1="16" y1="9" x2="22" y2="15"></line>
+              </svg>
+            </button>
+            <button id="menu-btn" type="button" title="Menu" aria-label="Menu">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7h16"></path>
+                <path d="M4 12h16"></path>
+                <path d="M4 17h16"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="section-label">Players</p>
+        <div id="players"></div>
+
+        <div id="hint-card">
+          <span id="hint">Roll to start — a 6 brings a piece out</span>
+          <div id="dice-face" role="img" aria-label="Die"></div>
+          <button id="roll-btn" type="button">Roll dice</button>
+        </div>
+
+        <div id="legend">
+          <span class="legend-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon
+                points="12.00,2.00 14.47,8.60 21.51,8.91 15.99,13.30 17.88,20.09 12.00,16.20 6.12,20.09 8.01,13.30 2.49,8.91 9.53,8.60"
+                fill="#C9A45C"
+              ></polygon>
+            </svg>
+            Safe square
+          </span>
+          <span class="legend-item"><span class="dot-legend"></span>Start / home lane</span>
+        </div>
+      </aside>
+
+      <div id="menu-pop" hidden>
+        <button id="restart-btn" type="button">Restart (same players)</button>
+        <button id="newgame-btn" type="button">New game…</button>
+      </div>
+    </div>
+
+    <!-- Dice number popup -->
+    <div id="number-pop" hidden></div>
+
+    <!-- Toast / banner -->
+    <div id="toast" hidden></div>
+
+    <!-- Overlay: welcome / setup + results -->
+    <div id="overlay" class="welcome">
+      <button
+        id="welcome-sound-btn"
+        class="icon-btn"
+        type="button"
+        title="Sound settings"
+        aria-label="Sound settings"
+      >
+        <svg
+          class="icon-sound"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          <path d="M19 5a10 10 0 0 1 0 14"></path>
+        </svg>
+        <svg
+          class="icon-mute"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          hidden
+        >
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+      </button>
+
+      <section id="welcome-hero" aria-labelledby="welcome-title">
+        <div class="emblem" role="img" aria-label="Ludo board">
+          <div class="emblem-ring">
+            <div class="emblem-board">
+              <div class="e-yard e-red">
+                <div class="e-pad"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="e-arm e-arm-v e-lane-green"></div>
+              <div class="e-yard e-green">
+                <div class="e-pad"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="e-arm e-arm-h e-lane-red"></div>
+              <div class="e-center">
+                <span class="e-medal"
+                  ><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon
+                      points="12.00,2.00 14.47,8.60 21.51,8.91 15.99,13.30 17.88,20.09 12.00,16.20 6.12,20.09 8.01,13.30 2.49,8.91 9.53,8.60"
+                      fill="#C9A45C"
+                    ></polygon></svg
+                ></span>
+              </div>
+              <div class="e-arm e-arm-h e-lane-yellow"></div>
+              <div class="e-yard e-blue">
+                <div class="e-pad"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="e-arm e-arm-v e-lane-blue"></div>
+              <div class="e-yard e-yellow">
+                <div class="e-pad"><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-text">
+          <h1 id="welcome-title">Ludo</h1>
+          <p class="tagline">
+            Roll, race your four pieces home, and send rivals back to their yard.
+          </p>
+          <p class="hero-meta">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon
+                points="12.00,2.00 14.47,8.60 21.51,8.91 15.99,13.30 17.88,20.09 12.00,16.20 6.12,20.09 8.01,13.30 2.49,8.91 9.53,8.60"
+                fill="#C9A45C"
+              ></polygon>
+            </svg>
+            2–4 players · friends or CPU
+          </p>
+        </div>
+      </section>
+
+      <div id="card">
+        <div id="setup">
+          <div class="setup-head">
+            <div>
+              <p class="eyebrow">New game</p>
+              <h2 id="setup-title">Who's playing?</h2>
+            </div>
+            <p id="seat-summary" aria-live="polite"></p>
+          </div>
+          <div id="seat-rows"></div>
+          <p id="setup-error" class="error" role="alert" hidden>
+            Pick at least two players to start.
+          </p>
+          <button id="start-btn" type="button">Start game</button>
+          <div class="setup-legend">
+            <span class="legend-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon
+                  points="12.00,2.00 14.47,8.60 21.51,8.91 15.99,13.30 17.88,20.09 12.00,16.20 6.12,20.09 8.01,13.30 2.49,8.91 9.53,8.60"
+                  fill="#C9A45C"
+                ></polygon>
+              </svg>
+              Stars are safe squares
+            </span>
+            <span class="legend-item"><span class="dot-legend"></span>A 6 brings a piece out</span>
+          </div>
+        </div>
+
+        <div id="results" hidden>
+          <h1 class="card-title">Ludo</h1>
+          <p class="subtitle" id="results-title"></p>
+          <ol id="rankings"></ol>
+          <button id="again-btn" type="button">Play again</button>
+          <button id="results-newgame-btn" type="button" class="secondary">New game…</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings panel -->
+    <div id="settings-panel" hidden>
+      <div id="settings-card">
+        <div class="settings-head">
+          <h2>Settings</h2>
+          <button id="settings-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <label class="setting-row">
+          <span>Master volume</span>
+          <input id="set-volume" type="range" min="0" max="1" step="0.05" />
+        </label>
+        <label class="setting-row"
+          ><span>Sound effects</span><input id="set-sfx" type="checkbox"
+        /></label>
+        <label class="setting-row"
+          ><span>Piano notes</span><input id="set-piano" type="checkbox"
+        /></label>
+        <label class="setting-row"
+          ><span>Voice callouts</span><input id="set-voice" type="checkbox"
+        /></label>
+        <label class="setting-row"
+          ><span>Background music</span><input id="set-music" type="checkbox"
+        /></label>
+        <label class="setting-row"
+          ><span>Reduce motion</span><input id="set-motion" type="checkbox"
+        /></label>
+      </div>
+    </div>
+
+    <!-- Confirm dialog -->
+    <div id="confirm" hidden>
+      <div id="confirm-card">
+        <p id="confirm-text"></p>
+        <div class="confirm-btns">
+          <button id="confirm-yes" type="button">Yes</button>
+          <button id="confirm-no" type="button" class="secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

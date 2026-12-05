@@ -1,0 +1,96 @@
+{
+  "name": "ludo-game",
+  "productName": "Ludo",
+  "version": "1.0.0",
+  "description": "A polished 3D Ludo board game for macOS, Windows and Linux — play with friends or against the computer.",
+  "main": "out/main/index.js",
+  "license": "MIT",
+  "homepage": "https://github.com/arifamir/ludo-game#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arifamir/ludo-game.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arifamir/ludo-game/issues"
+  },
+  "keywords": [
+    "ludo",
+    "board-game",
+    "electron",
+    "threejs",
+    "game"
+  ],
+  "author": {
+    "name": "Arif Amir",
+    "url": "https://github.com/arifamir"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "dist": "electron-vite build && electron-builder",
+    "dist:mac": "electron-vite build && electron-builder --mac",
+    "dist:win": "electron-vite build && electron-builder --win",
+    "dist:linux": "electron-vite build && electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.ludogame.desktop",
+    "productName": "Ludo",
+    "directories": {
+      "output": "dist_installer",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**"
+    ],
+    "mac": {
+      "category": "public.app-family.board",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "artifactName": "${productName}-${version}-${arch}-mac.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "artifactName": "${productName}-${version}-${arch}-win.${ext}"
+    },
+    "linux": {
+      "category": "Game",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "artifactName": "${productName}-${version}-${arch}-linux.${ext}",
+      "maintainer": "Arif Amir <https://github.com/arifamir>",
+      "synopsis": "Classic Ludo board game for 2–4 players"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "eslint": "^10.16.0",
+    "gsap": "^3.15.1",
+    "prettier": "^3.10.2",
+    "three": "^0.187.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1"
+  }
+}
